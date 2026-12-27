@@ -40,7 +40,7 @@
 #
 # Environment, all optional:
 #   SIMPLER_MAC_RELEASE_REPO      The GitHub repository that hosts releases. Defaults to
-#                                 lubelski/simpler-mac. Installed copies download the feed
+#                                 structuralists/simpler-mac. Installed copies download the feed
 #                                 and the zip without signing in, so it must be public.
 #   NOTARY_KEY_FILE               The API key's .p8 file, its key ID, and its issuer ID.
 #   NOTARY_KEY_ID                 Used only when all three are set, ahead of the conf file.
@@ -71,7 +71,7 @@ else
   [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || usage
 fi
 
-REPO="${SIMPLER_MAC_RELEASE_REPO:-lubelski/simpler-mac}"
+REPO="${SIMPLER_MAC_RELEASE_REPO:-structuralists/simpler-mac}"
 NOTARY_PROFILE="${SIMPLER_MAC_NOTARY_PROFILE:-AIMeter}"
 TAG="v$VERSION"
 SPARKLE_BIN=.build/artifacts/sparkle/Sparkle/bin
