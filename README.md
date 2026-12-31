@@ -262,7 +262,9 @@ none is, such as while the app waits for access.
   `hasPersonalities`, and System Settings shows an entry for each pair of Apple headphones
   connected. Which are connected is Bluetooth, which a person would be asked to allow, so the
   page stays in the list. `LAContext.biometryType` says Touch ID on a Mac mini with no Touch ID
-  keyboard, so it does not answer `device.touchID`. Extensions marked
+  keyboard, so it does not answer `device.touchID`. Wi-Fi names no condition, so
+  the app has its own (`SettingsPageIndex.needs`): the page is offered when a network interface
+  is of the kind `IEEE80211` (`SCNetworkInterfaceCopyAll`), switched on or not. Extensions marked
   `providesAvailabilityCheck` (Family, Classroom) also ask their own code, which cannot be read
   from disk. To list every page's attributes:
   `for e in /System/Library/ExtensionKit/Extensions/*.appex; do plutil -extract EXAppExtensionAttributes.SettingsExtensionAttributes json -o - "$e/Contents/Info.plist"; done`.

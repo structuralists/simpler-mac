@@ -248,6 +248,21 @@ import Testing
             == "com.apple.CD-DVD-Settings.extension")
     }
 
+    @Test func wifiIsLeftOutWithoutWiFi() {
+        // Wi-Fi.appex names no condition of its own.
+        let wifi = info("com.apple.wifi-settings-extension", [:], display: "Wi-Fi")
+        let fact = SettingsPageConditions.Fact.wifi
+        #expect(page(wifi, conditions([fact: false])) == nil)
+        #expect(page(wifi, conditions([fact: true]))?.name == "Wi-Fi")
+        #expect(page(wifi, .unknown)?.name == "Wi-Fi")
+    }
+
+    @Test func wifiIsReadFromTheKindsOfNetworkInterface() {
+        #expect(SettingsPageConditions.hasWiFi(interfaceTypes: ["Ethernet", "IEEE80211", "Bridge"]))
+        #expect(!SettingsPageConditions.hasWiFi(interfaceTypes: ["Ethernet", "Ethernet"]))
+        #expect(SettingsPageConditions.hasWiFi(interfaceTypes: []))
+    }
+
     @Test func touchIDAndPasswordIsLoginPasswordWithoutTouchID() {
         let facts = SettingsPageConditions.Fact.self
         #expect(page(touchID, conditions([facts.guest: false, facts.touchID: false]))?.name == "Login Password")
