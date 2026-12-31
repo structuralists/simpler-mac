@@ -163,6 +163,9 @@ public struct SettingsPageConditions: Sendable {
         /// A trackpad is built in or connected: "Trackpad" shows only then. Read from the I/O
         /// Registry (`SettingsPageConditions.hasTrackpad`).
         public static let trackpad = "device.trackpad"
+        /// The Mac has Wi-Fi hardware: "Wi-Fi" is offered only then. The app's own fact: the
+        /// Wi-Fi extension names no condition (`SettingsPageIndex.needs`).
+        public static let wifi = "simpler-mac.wifi"
     }
 
     /// The HID usage of a touch pad: the Digitizer page (0x0D), usage Touch Pad (0x05).
@@ -181,6 +184,12 @@ public struct SettingsPageConditions: Sendable {
     ) -> Bool {
         hasBattery || devicesMarkedTrackpad > 0
             || hidUsagePairs.contains { $0.page == touchPadUsage.page && $0.usage == touchPadUsage.usage }
+    }
+
+    /// Whether the Mac has Wi-Fi, from the kinds of its network interfaces. With none listed at
+    /// all, the list could not be read, and the Mac counts as having it, as most do.
+    public static func hasWiFi(interfaceTypes: [String]) -> Bool {
+        interfaceTypes.isEmpty || interfaceTypes.contains("IEEE80211")
     }
 
     /// The facts known, by name. A fact missing here is not known.
@@ -230,6 +239,12 @@ public enum SettingsPageIndex {
         "com.apple.SecurityImprovements-Settings.extension": "part of Privacy & Security",
     ]
 
+    /// Pages that need something a Mac may not have, where the extension names no condition of
+    /// its own, with the fact each needs. A page whose fact is not known is kept.
+    public static let needs: [String: String] = [
+        "com.apple.wifi-settings-extension": SettingsPageConditions.Fact.wifi,
+    ]
+
     /// Names for pages whose extension does not carry one the system would show.
     public static let fallbackNames: [String: String] = [
         "com.apple.HeadphoneSettings": "Headphones",
@@ -258,6 +273,7 @@ public enum SettingsPageIndex {
               (settings["allowsXAppleSystemPreferencesURLScheme"] as? Bool) == true,
               leftOut[id] == nil
         else { return nil }
+        if let need = needs[id], conditions.facts[need] == false { return nil }
         // The name of the form this Mac shows first, as "Energy" on a Mac without a battery.
         var formName: String?
         switch showing(settings: settings, conditions: conditions) {

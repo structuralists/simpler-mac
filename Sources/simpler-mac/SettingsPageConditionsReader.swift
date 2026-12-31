@@ -3,9 +3,10 @@ import Foundation
 import IOKit
 import IOKit.ps
 import SimplerMacCore
+import SystemConfiguration
 
 /// Finds what this Mac is like, for the System Settings pages that depend on it: whether it has
-/// a battery, a CD or DVD drive, or a trackpad, and whether the person is the guest user. Each
+/// a battery, a CD or DVD drive, a trackpad, or Wi-Fi, and whether the person is the guest user. Each
 /// check only reads; none shows anything or asks for anything. The rules that use the answers
 /// are in `SettingsPageIndex.showing`.
 ///
@@ -23,6 +24,7 @@ enum SettingsPageConditionsReader {
                 SettingsPageConditions.Fact.trackpad: SettingsPageConditions.hasTrackpad(
                     hasBattery: battery, devicesMarkedTrackpad: devicesMarkedTrackpad(), hidUsagePairs: hidUsagePairs()),
                 SettingsPageConditions.Fact.guest: NSUserName() == "Guest",
+                SettingsPageConditions.Fact.wifi: SettingsPageConditions.hasWiFi(interfaceTypes: networkInterfaceTypes()),
             ],
             preference: { domain, key in
                 guard let value = CFPreferencesCopyAppValue(key as CFString, domain as CFString) else { return nil }
@@ -44,6 +46,13 @@ enum SettingsPageConditionsReader {
             else { return false }
             return description[kIOPSTypeKey] as? String == kIOPSInternalBatteryType
         }
+    }
+
+    /// The kind of each network interface the Mac has, such as "Ethernet" or "IEEE80211", which
+    /// is Wi-Fi. An interface is listed whether or not it is switched on.
+    static func networkInterfaceTypes() -> [String] {
+        (SCNetworkInterfaceCopyAll() as [AnyObject])
+            .compactMap { SCNetworkInterfaceGetInterfaceType($0 as! SCNetworkInterface) as String? }
     }
 
     /// How many devices in the I/O Registry the system's drivers mark as a trackpad. Reading the
