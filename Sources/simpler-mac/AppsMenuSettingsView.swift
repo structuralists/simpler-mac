@@ -133,10 +133,12 @@ struct AppsMenuSettingsSections: View {
                         }
                     }
                     .onChange(of: library.things.map(\.id)) { old, new in
-                        // After an Add, bring the first new thing into view.
+                        // After an Add, bring the new thing into view. With several, the first
+                        // goes to the top, so as many of the rest as fit show under it.
                         let before = Set(old)
-                        if let added = new.first(where: { !before.contains($0) }) {
-                            withAnimation { proxy.scrollTo(added) }
+                        let added = new.filter { !before.contains($0) }
+                        if let first = added.first {
+                            withAnimation { proxy.scrollTo(first, anchor: added.count > 1 ? .top : nil) }
                         }
                     }
                 }
