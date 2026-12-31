@@ -126,7 +126,9 @@ struct AppsMenuSettingsSections: View {
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 0) {
+                        // Not lazy: scrolling to a new thing finds nothing while its section
+                        // is out of view and not built yet.
+                        VStack(alignment: .leading, spacing: 0) {
                             ForEach(groups) { group in groupView(group) }
                         }
                     }
